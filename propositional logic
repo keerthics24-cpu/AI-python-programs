@@ -1,0 +1,44 @@
+print("PROPOSITIONAL LOGIC - TRUTH TABLE")
+
+print("P\tQ\tR\tKB\tR\tR->P\tQ->R")
+
+for P in [True, False]:
+    for Q in [True, False]:
+        for R in [True, False]:
+
+            # Knowledge Base
+            s1 = (not Q) or P
+            s2 = (not P) or (not Q)
+            s3 = Q or R
+
+            KB = s1 and s2 and s3
+
+            # Queries
+            q1 = R
+            q2 = (not R) or P
+            q3 = (not Q) or R
+
+            print(P, Q, R, KB, q1, q2, q3, sep="\t")
+
+print("\nENTAILMENT RESULTS")
+
+# Check entailment
+for query, name in [(q1, "R"), (q2, "R -> P"), (q3, "Q -> R")]:
+    pass
+
+models = []
+
+for P in [True, False]:
+    for Q in [True, False]:
+        for R in [True, False]:
+
+            KB = ((not Q) or P) and ((not P) or (not Q)) and (Q or R)
+
+            if KB:
+                models.append((P, Q, R))
+
+print("Models of KB:", models)
+
+print("KB entails R:", all(m[2] for m in models))
+print("KB entails R -> P:", all((not m[2]) or m[0] for m in models))
+print("KB entails Q -> R:", all((not m[1]) or m[2] for m in models))
