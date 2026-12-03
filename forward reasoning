@@ -1,0 +1,58 @@
+
+# Knowledge Base using First Order Logic
+
+# Facts
+facts = {
+    ("Human", "Socrates"),
+    ("Human", "Plato")
+}
+
+# Rules
+# Rule 1: Human(x) -> Mortal(x)
+# Rule 2: Mortal(x) -> CanDie(x)
+
+rules = [
+    ("Human", "Mortal"),
+    ("Mortal", "CanDie")
+]
+
+
+# Forward Chaining Algorithm
+def forward_chaining(facts, rules, query):
+
+    new_facts = True
+
+    while new_facts:
+        new_facts = False
+
+        for premise, conclusion in rules:
+
+            for fact in list(facts):
+
+                if fact[0] == premise:
+
+                    new_fact = (conclusion, fact[1])
+
+                    if new_fact not in facts:
+                        facts.add(new_fact)
+                        new_facts = True
+
+                        print("Derived:", new_fact)
+
+    # Check whether query is proved
+    if query in facts:
+        return True
+    else:
+        return False
+
+
+# Query to prove
+query = ("CanDie", "Socrates")
+
+# Execute forward chaining
+print("Initial Facts:", facts)
+
+if forward_chaining(facts, rules, query):
+    print("\nQuery is PROVED:", query)
+else:
+    print("\nQuery is NOT PROVED:", query)
