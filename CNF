@@ -1,0 +1,72 @@
+
+import re
+
+def eliminate_implication(expr):
+    expr = expr.replace("->", "IMPLIES")
+    while "IMPLIES" in expr:
+        expr = re.sub(
+            r'(\w+)\s*IMPLIES\s*(\w+)',
+            r'(~\1 | \2)', expr
+        )
+    return expr
+
+
+def eliminate_biconditional(expr):
+    expr = expr.replace("<->", "IFF")
+    while "IFF" in expr:
+        expr = re.sub(
+            r'(\w+)\s*IFF\s*(\w+)',
+            r'((~\1 | \2) & (~\2 | \1))',
+            expr
+        )
+    return expr
+
+
+def remove_double_negation(expr):
+    while "~~" in expr:
+        expr = expr.replace("~~", "")
+    return expr
+
+
+def apply_demorgan(expr):
+    expr = expr.replace("~(A & B)", "(~A | ~B)")
+    expr = expr.replace("~(A | B)", "(~A & ~B)")
+    return remove_double_negation(expr)
+
+
+def distribute_or(expr):
+    expr = expr.replace("(", "").replace(")", "")
+    parts = expr.split("|")
+
+    and_parts = [p.strip() for p in parts if "&" in p]
+
+    if not and_parts:
+        return expr
+
+    result = []
+    for part in and_parts:
+        terms = part.split("&")
+        for term in terms:
+            result.append(term.strip())
+
+    return " & ".join(result)
+
+
+def convert_to_cnf(expr):
+    expr = eliminate_biconditional(expr)
+    expr = eliminate_implication(expr)
+    expr = apply_demorgan(expr)
+    expr = remove_double_negation(expr)
+    expr = distribute_or(expr)
+
+    return expr
+
+
+# Main program
+print("Enter a First Order Logic expression:")
+expression = input()
+
+cnf = convert_to_cnf(expression)
+
+print("\nConjunctive Normal Form (CNF):")
+print(cnf)
